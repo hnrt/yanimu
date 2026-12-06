@@ -2,20 +2,18 @@ package com.hideakin.yanimu.maven.util;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.hideakin.yanimu.xml.Document;
 import com.hideakin.yanimu.xml.Element;
-import com.hideakin.yanimu.xml.Node;
 
 import static com.hideakin.yanimu.xml.Node.ELEMENT;
 import static com.hideakin.yanimu.xml.NullElement.NULL_ELEMENT;
 
 import static com.hideakin.yanimu.xml.Character.*;
+import static com.hideakin.yanimu.xml.Document.MAX_TRANSLATION_ITERATIONS;
 
 /**
  * A mutable linked hash map object for the name-value pairs.
@@ -25,9 +23,9 @@ public class PropertyMap extends LinkedHashMap<String, String> {
 	private static final long serialVersionUID = 4507031764576908115L;
 
 	/**
-	 * The maximum iterations for the replacement processing in {@link PropertyMap#translate(String)}.
+	 * The initial capacity to be applied to super class constructor.
 	 */
-	public static final int MAX_TRANSLATION_ITERATIONS = 10;
+	public static final int DEFAULT_INITIAL_CAPACITY = 32;
 
 	public final Element element;
 
@@ -35,8 +33,7 @@ public class PropertyMap extends LinkedHashMap<String, String> {
 	 * Constructs a new object.
 	 */
 	public PropertyMap() {
-		super();
-		element = NULL_ELEMENT;
+		this(DEFAULT_INITIAL_CAPACITY, null);
 	}
 
 	/**
@@ -44,33 +41,25 @@ public class PropertyMap extends LinkedHashMap<String, String> {
 	 * @param element an {@code Element} object to be used for initializing this object
 	 */
 	public PropertyMap(Element element) {
-		super();
-		this.element = element;
-		Element parent = element.parent(); 
+		this(DEFAULT_INITIAL_CAPACITY, element);
+	}
+
+	/**
+	 * Initializes this object with an {@code Element} object of properties.
+	 * @param element an {@code Element} object to be used for initializing this object
+	 */
+	public PropertyMap(int initialCapacity, Element element) {
+		super(initialCapacity);
+		this.element = element != null ? element : NULL_ELEMENT;
+		initialize();
+	}
+
+	private void initialize() {
+		Element parent = element.parent();
 		if (parent != null) {
-			if ("project".equals(parent.name)) {
-				super.put("project.packaging", "jar");
-				Document document = this.element.document();
-				if (document != null) {
-					Path path = document.path();
-					if (path != null) {
-						String basedir =  path.toAbsolutePath().getParent().toString();
-						super.put("project.basedir", basedir);
-					}
-				}
-				super.put("project.build.directory", "target/");
-				super.put("project.build.outputDirectory", "target/classes");
-				super.put("project.build.testOutputDirectory", "target/test-classes");
-				super.put("project.build.sourceDirectory", "src/main/java");
-				super.put("project.build.testSourceDirectory", "src/test/java");
-				super.put("project.build.resources", "src/main/resources");
-				super.put("project.build.testResources", "src/test/resources");
-				super.put("project.build.finalName", "${project.artifactId}-${project.version}");
-				super.put("settings.localRepository", "${user.home}/.m2/repository");
-			}
-			for (Node childNode : parent.children()) {
-				if (childNode instanceof Element childElement && !childElement.hasElement()) {
-					super.put(parent.name + "." + childElement.name, childElement.innerText());
+			for (Element sibling : parent.getElements("/*")) {
+				if (sibling != element && !sibling.hasElement()) {
+					super.put(parent.name + "." + sibling.name, sibling.innerText());
 				}
 			}
 		}
@@ -102,6 +91,10 @@ public class PropertyMap extends LinkedHashMap<String, String> {
 			element.add(child);
 		}
 		return old;
+	}
+
+	protected String rawPut(String key, String value) {
+		return super.put(key, value);
 	}
 
 	/**

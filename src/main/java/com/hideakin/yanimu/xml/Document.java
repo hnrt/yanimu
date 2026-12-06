@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.hideakin.yanimu.maven.util.PropertyMap;
 import com.hideakin.yanimu.xml.doctype.DocumentTypeDeclaration;
 import com.hideakin.yanimu.xml.doctype.EntityDeclaration;
 import com.hideakin.yanimu.xml.doctype.InternalEntityDefinition;
@@ -22,6 +23,15 @@ import static com.hideakin.yanimu.xml.NullElement.NULL_ELEMENT;
  * The XML Document.
  */
 public class Document extends NodeList {
+
+	/**
+	 * The maximum iterations for the replacement processing in
+	 * <ul>
+	 * <li>{@link EntityMap#translate(String)}</li>
+	 * <li>{@link PropertyMap#translate(String)}</li>
+	 * </ul>
+	 */
+	public static final int MAX_TRANSLATION_ITERATIONS = 10;
 
 	/**
 	 * Creates a new {@code Document} object with a path.

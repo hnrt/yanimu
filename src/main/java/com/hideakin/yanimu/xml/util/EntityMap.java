@@ -1,7 +1,7 @@
 package com.hideakin.yanimu.xml.util;
 
 import java.io.StringReader;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 import com.hideakin.yanimu.xml.doctype.ExternalEntityDefinition;
 import com.hideakin.yanimu.xml.doctype.ExternalParameterEntityDefinition;
@@ -9,6 +9,7 @@ import com.hideakin.yanimu.xml.doctype.InternalEntityDefinition;
 import com.hideakin.yanimu.xml.doctype.InternalParameterEntityDefinition;
 
 import static com.hideakin.yanimu.xml.Character.*;
+import static com.hideakin.yanimu.xml.Document.MAX_TRANSLATION_ITERATIONS;
 
 /**
  * A mutable hash map for XML Entity declarations.
@@ -28,7 +29,7 @@ import static com.hideakin.yanimu.xml.Character.*;
  * The percent character is automatically prepended to the specified name in {@link getParameterEntity} and {@link put}
  * and so it is not necessary to add it manually.
  */
-public class EntityMap extends HashMap<String, Object> {
+public class EntityMap extends LinkedHashMap<String, Object> {
 
 	private static final long serialVersionUID = -3291494999011143497L;
 
@@ -36,11 +37,6 @@ public class EntityMap extends HashMap<String, Object> {
 	 * The initial capacity to be applied to super class constructor.
 	 */
 	public static final int DEFAULT_INITIAL_CAPACITY = 32;
-
-	/**
-	 * The maximum iterations for the replacement processing in {@link EntityMap#translate(String)}.
-	 */
-	public static final int MAX_TRANSLATION_ITERATIONS = 10;
 
 	/**
 	 * Constructs a new map object with the initial capacity set to {@code DEFAULT_INITIAL_CAPACITY}.

@@ -24,7 +24,41 @@ import com.hideakin.yanimu.xml.Element;
  */
 public class PomDocument extends Document implements Artifact {
 
-	public static final int MAX_TRANSLATION_ITERATIONS = 10;
+	private static class CustomPropertyMap extends PropertyMap {
+
+		private static final long serialVersionUID = -4119949470604349513L;
+
+		public CustomPropertyMap(Path path) {
+			super();
+			initialize(path);
+		}
+
+		public CustomPropertyMap(Element element) {
+			super(element);
+			Document document = this.element.document();
+			initialize(document != null ? document.path() : null);
+		}
+
+		private void initialize(Path path) {
+			rawPut("project.packaging", "jar");
+			if (path != null) {
+				String basedir =  path.toAbsolutePath().getParent().toString();
+				rawPut("project.basedir", basedir);
+			} else {
+				rawPut("project.basedir", ".");
+			}
+			rawPut("project.build.directory", "target/");
+			rawPut("project.build.outputDirectory", "target/classes");
+			rawPut("project.build.testOutputDirectory", "target/test-classes");
+			rawPut("project.build.sourceDirectory", "src/main/java");
+			rawPut("project.build.testSourceDirectory", "src/test/java");
+			rawPut("project.build.resources", "src/main/resources");
+			rawPut("project.build.testResources", "src/test/resources");
+			rawPut("project.build.finalName", "${project.artifactId}-${project.version}");
+			rawPut("settings.localRepository", "${user.home}/.m2/repository");
+		}
+
+	}
 
 	public static PomDocument of(Path path) {
 		return new PomDocument(path);
@@ -38,7 +72,7 @@ public class PomDocument extends Document implements Artifact {
 	private String _groupId;
 	private String _artifactId;
 	private String _version;
-	private PropertyMap _properties = new PropertyMap();
+	private PropertyMap _properties;
 	private PluginMap _pluginManagement = new PluginMap();
 	private PluginMap _plugins = new PluginMap();
 	private DependencyMap _dependencyManagement = new DependencyMap();
@@ -48,6 +82,7 @@ public class PomDocument extends Document implements Artifact {
 
 	private PomDocument(Path path) {
 		super(path);
+		_properties = new CustomPropertyMap(_path);
 	}
 
 	private PomDocument(String groupId, String artifactId, String version) {
@@ -55,6 +90,7 @@ public class PomDocument extends Document implements Artifact {
 		_groupId = groupId;
 		_artifactId = artifactId;
 		_version = version;
+		_properties = new CustomPropertyMap(_path);
 	}
 
 	public String modelVersion() {
@@ -174,7 +210,7 @@ public class PomDocument extends Document implements Artifact {
 		map.put("groupId", e -> _groupId = e.innerText());
 		map.put("artifactId", e -> _artifactId = e.innerText());
 		map.put("version", e -> _version = e.innerText());
-		map.put("properties", e -> _properties = new PropertyMap(e));
+		map.put("properties", e -> _properties = new CustomPropertyMap(e));
 		map.put("build", e -> {
 			_pluginManagement = new PluginMap(e.getElement("/pluginManagement/plugins"));
 			_plugins = new PluginMap(e.getElement("/plugins"));
